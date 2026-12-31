@@ -70,3 +70,19 @@ body {
     font-size: 1.4rem;
     margin-bottom: 12px;
 }
+*{box-sizing:border-box}
+body{background:linear-gradient(135deg,#c5dcfa,#ffdfc7 47%,#bec8ff);margin:0;padding:24px 14px;display:grid;place-items:center;min-height:100svh;color:#1d2c46;line-height:1.5}
+.calculator-container{width:min(100%,500px);padding:clamp(18px,4vw,32px);border-top:5px solid #269765;min-width:0}
+.text-center{text-align:center}
+h1,h3,p{margin:0}
+h1{font-size:clamp(26px,6vw,36px);letter-spacing:-1px}
+.form-label{display:block;margin:18px 0 6px;font-weight:600}
+input,select{min-width:0;width:100%;border:1px solid #b5c6e0;border-radius:9px;padding:12px;font:inherit;color:inherit;background:white}
+.d-flex{display:flex;gap:8px}
+select{width:42%}
+.btn-primary{width:100%;cursor:pointer;font-weight:bold}
+#note{margin:12px 0 18px;font-size:14px;color:#4c617a}
+.result{margin-top:22px;border-radius:10px;padding:18px;overflow-wrap:anywhere}
+.result h3{color:#15623f;margin-bottom:10px}
+.result p{font-size:1.04rem;display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;margin:7px 0}
+.result p span:last-child{font-weight:700;margin-left:auto}

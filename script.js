@@ -1,29 +1,25 @@
-document.getElementById('loan-form').addEventListener('submit', function (e) {
-    e.preventDefault();
-
-    const amount = parseFloat(document.getElementById('amount').value);
-    const rate = parseFloat(document.getElementById('rate').value) / 100 / 12;
-    const timeValue = parseFloat(document.getElementById('time-value').value);
-    const timeUnit = document.getElementById('time-unit').value;
-
-    let months;
-
-    if (timeUnit === 'days') {
-        months = timeValue / 30; // Convert days to months
-    } else if (timeUnit === 'months') {
-        months = timeValue; // Already in months
-    } else if (timeUnit === 'years') {
-        months = timeValue * 12; // Convert years to months
-    }
-
-    const x = Math.pow(1 + rate, months);
-    const monthly = (amount * x * rate) / (x - 1);
-
-    if (isFinite(monthly)) {
-        document.getElementById('monthly-payment').textContent = monthly.toFixed(2);
-        document.getElementById('total-payment').textContent = (monthly * months).toFixed(2);
-        document.getElementById('total-interest').textContent = (monthly * months - amount).toFixed(2);
-    } else {
-        alert('Please enter valid numbers.');
-    }
-});
+const byId = id => document.getElementById(id);
+const money = new Intl.NumberFormat("en-IN", {style:"currency", currency:"INR"});
+function estimate(principal, annualPercent, term, unit) {
+  const rate = annualPercent / 100 / (unit === 'days' ? 365 : 12);
+  const count = term * (unit === 'years' ? 12 : 1);
+  if (!(principal > 0 && rate >= 0 && count > 0 && Number.isSafeInteger(count))) return null;
+  const payment = rate === 0 ? principal / count :
+    principal * rate / -Math.expm1(-count * Math.log1p(rate));
+  const total = rate === 0 ? principal : Math.max(principal, payment * count);
+  if (!Number.isFinite(total)) return null;
+  return [payment, total, total - principal];
+}
+const outputs = ['monthly-payment','total-payment','total-interest'];
+byId('loan-form').oninput = () => {
+  const daily = byId('time-unit').value === 'days';
+  byId('unit').textContent = daily ? 'Daily Payment' : 'Monthly Payment';
+  byId('note').textContent = daily ? 'Daily instalments using a 365-day year.' : 'Fixed-rate estimate with monthly payments.';
+  outputs.forEach(id=>byId(id).textContent = '—');
+};
+byId('loan-form').onsubmit = event => {
+  event.preventDefault();
+  const values = estimate(byId('amount').valueAsNumber, byId('rate').valueAsNumber, byId('time-value').valueAsNumber, byId('time-unit').value);
+  if (!values) {byId('note').textContent = 'Please check the amount, duration and rate.'; return;}
+  outputs.forEach((id,i)=>byId(id).textContent = money.format(values[i]));
+};
